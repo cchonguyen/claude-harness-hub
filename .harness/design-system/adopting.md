@@ -1,6 +1,6 @@
 # Adopting it in a project
 
-The system is a starting kit, not a gate. Nothing in the harness checks a project against it. The hub owns the kit and sync delivers it to `.harness/design-system/`.
+The system is a starting kit, not a gate. The harness blocks nothing on it, but a project can check its floor rules with `floor-check.mjs` (below). The hub owns the kit and sync delivers it to `.harness/design-system/`.
 
 ## Upstream immutability
 
@@ -30,6 +30,15 @@ A project that already uses Tailwind keeps it for layout only.
 - Use utility classes for flex and grid positioning and for spacing that lands on the 4 px scale: `1` is `space-1`, `2` is `space-2`, `3` is `space-3`, `4` is `space-4`, `6` is `space-6`, `8` is `space-8`, `12` is `space-12`. Other steps are not used.
 - Never use a raw Tailwind palette class (`bg-zinc-900`, `text-violet-400`) and never an arbitrary bracket value (`w-[437px]`, `bg-[#222]`). Colour, radius, shadow and type come from the kit's classes and variables.
 - A pattern that the kit has gets the kit's component, not a utility-built copy.
+
+## Checking the floor rules
+
+`floor-check.mjs` checks a running site against floor rules 2, 4 and 6, at desktop (1440 px) and phone (390 px) width: axe-core WCAG 2.1 AA, a visible focus ring on the first focusable element, no sideways scroll, and zero console or page errors. It is the shared version of the regression checks Rice Rockettes runs on every route.
+
+1. Add `playwright` (or `@playwright/test`) and `@axe-core/playwright` as dev dependencies. That is a lockfile change, so it goes in through a spec'd slice.
+2. List the routes to check in `design-system/floor-routes.json` at the project root, for example `["/", "/about/"]`.
+3. Serve the built site and run `node .harness/design-system/floor-check.mjs --base http://localhost:4321`. Pass `--exclude <selector>` for a decorative element the profile exempts, and record that exemption in `design-system/profile.md`.
+4. Run it in the project's CI after the build. It exits 1 when a floor rule fails and 2 when it could not run.
 
 ## What stays free
 

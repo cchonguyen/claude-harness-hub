@@ -115,3 +115,31 @@ test('README.md documents Filters section and quick-reference row', () => {
   assert.match(readme, /^### Filters$/m);
   assert.match(readme, /^\| Filters \|/m);
 });
+
+test('display weights come from tokens, and display italics step up', () => {
+  assert.match(tokens, /--display-weight: 400;/);
+  assert.match(tokens, /--display-em-weight: 600;/);
+  assert.match(rule('.ui-display'), /font-weight:var\(--display-weight\)/);
+  assert.match(rule('.ui-display em,.ui-display i'), /font-weight:var\(--display-em-weight\)/);
+});
+
+test('content width is capped by one token and bands pad to it', () => {
+  assert.match(tokens, /--content-max: 1320px;/);
+  assert.match(rule('.ui-content'), /max-width:var\(--content-max\)/);
+  assert.match(rule('.ui-band'), /calc\(\(100% - var\(--content-max\)\) \/ 2\)/);
+});
+
+test('inverse and accent surfaces re-theme text and the focus ring', () => {
+  for (const sel of ['[data-surface="inverse"]', '[data-surface="accent"]']) {
+    const body = rule(sel);
+    assert.match(body, /--text:/, sel);
+    assert.match(body, /--focus:/, sel);
+  }
+});
+
+test('media frame reserves its space and wrap helpers exist', () => {
+  assert.match(rule('.ui-media'), /aspect-ratio:var\(--media-ratio/);
+  assert.match(rule('.ui-nobr'), /white-space:nowrap/);
+  assert.match(rule('p,li,dd,blockquote,figcaption'), /text-wrap:pretty/);
+  for (const name of ['ui-media', 'ui-band', 'data-surface', 'ui-nobr']) assert.ok(readme.includes(name), name);
+});
