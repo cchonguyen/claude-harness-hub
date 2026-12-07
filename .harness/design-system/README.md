@@ -2,7 +2,7 @@ Harness UI is the shared look of a suite of personal apps: dark by default, quie
 
 This folder holds what code consumes: `tokens.css` and `bundle.css`. Load `tokens.css` first, then `bundle.css`, then the app's own `app.css`. All are plain CSS, so a React app and a server-rendered app use the same files. The hub owns this folder and sync delivers it to every project, so change it in `claude-harness-hub` only. `adopting.md`, `principles.md` and `voice.md` sit beside this file.
 
-The live reference, with every token and component rendered in dark and light, is https://claude.ai/artifact/3oDGNem4W16ah61RnmcbQp. A change to a token or a component goes to both places in the same piece of work. Load the two hosted faces from Google Fonts: Newsreader (400, 500) and JetBrains Mono (400, 500).
+The live reference, with every token and component rendered in dark and light, is https://claude.ai/artifact/3oDGNem4W16ah61RnmcbQp. A change to a token or a component goes to both places in the same piece of work. Load the two hosted faces from Google Fonts: Newsreader (400, 500, and 600 italic) and JetBrains Mono (400, 500).
 
 ## What holds everywhere, and what an app decides
 
@@ -53,8 +53,10 @@ Rules:
 
 - Differentiate with face, size and weight before reaching for colour or a box.
 - Never set body copy or controls in the display face. Never set a paragraph in mono.
-- Semibold (600) is the only emphasis weight in the sans. The display face stays at 400 or 500.
-- Keep running text within `measure` (68 characters). Give titles `text-wrap: balance`.
+- Semibold (600) is the only emphasis weight in the sans. The display face sets at `display-weight` (400) and its italics at `display-em-weight` (600).
+- Large display type needs a stroke-weight floor. Regular-weight hairlines vanish at headline size, above all in italics. An app whose display face has hairline strokes keeps its italics at least one weight above the roman. A variable optical-size face sets `font-variation-settings: 'opsz' N` explicitly for display italics instead of trusting automatic optical sizing. An app that overrides `--font-display` sets both weight tokens to suit its face.
+- Keep running text within `measure` (68 characters). Give titles `text-wrap: balance`. Paragraphs and list items take `text-wrap: pretty` from the kit.
+- A proper name or hyphenated word never breaks across lines: wrap it in `ui-nobr`.
 - Two density presets and nothing between: comfortable uses `body` (15 px), compact uses `body-compact` (13 px). Display and mono sizes do not change with density.
 
 ## Shape, depth and motion
@@ -75,6 +77,8 @@ Rules:
 - A record's detail view defaults to master-detail: a split view from `bp-lg`, a slide-over from `bp-md`, and a bottom sheet on phones. It is a default, not a law. `design-system/profile.md` may choose one pattern for a screen instead: a dedicated route, a modal or sheet, or a split view.
 - A dialog is a centred card from `bp-sm` and a bottom sheet below it.
 - The page body never scrolls sideways. A wide table goes inside `table-scroll`.
+- Nothing is wider than `content-max` (1320 px). A band whose colour runs edge to edge takes `ui-band`, which pads its content in to `content-max`; a plain block takes `ui-content`.
+- A band or panel on a light fill in a dark app (or the reverse) takes `data-surface="inverse"`; one filled with the accent takes `data-surface="accent"`. Both re-theme the text, lines and focus ring inside, so contrast and focus rules still hold without per-component overrides.
 
 ## Iconography
 
@@ -197,6 +201,17 @@ You provide the tone, the icon, the sentence, and the actions.
 - Say what failed in the person's terms. No "Oops", no "Something went wrong".
 - Use a Toast instead when the message confirms something the person just did and needs no decision.
 
+### Media
+
+A frame for an image or video, with its space reserved before it loads.
+
+You provide the image, its `width` and `height`, and the ratio.
+
+- `ui-media` sets `aspect-ratio` from `--media-ratio` (default 4 / 3), so nothing shifts when the image arrives.
+- A missing image shows `ui-media__missing` with words, such as "No photo yet". Never a stock or placeholder photo.
+- Serve a `srcset` with a copy at twice the display width for high-density screens.
+- One image per screen, the largest above the fold, loads with `fetchpriority="high"`. Every other image takes `loading="lazy"`.
+
 ### Toast
 
 A brief confirmation that floats above the page, with at most one action.
@@ -253,16 +268,19 @@ Set `data-accent` and `data-density` once on `<html>`, for example `<html data-a
 | Component | Root class | Variants and parts | Required attributes |
 | --- | --- | --- | --- |
 | AppShell | `ui-shell` | `data-shell="minimal"` with `ui-topbar`; parts `ui-sidebar`, `ui-main` (`ui-main--bleed`), `ui-tabbar`, `ui-nav-item`, `ui-tab` | `aria-current="page"` on the current destination, in the sidebar and the tab bar alike |
+| Band | `ui-band`, `ui-content` | none | none |
 | Button | `ui-btn` | `--primary`, `--ghost`, `--danger`; `ui-icon-btn` (`--dismiss`); `ui-link` | `type="button"`; an icon-only control needs `aria-label` and `title` |
 | Card | `ui-card`, `surface-card` | `--glow` | none |
 | Control pair | `ui-control-pair` | none | none |
 | Dialog | `ui-scrim` around `ui-dialog` | parts `__head`, `__title`, `__body`, `__foot` | `role="dialog"` or `"alertdialog"`, `aria-modal="true"`, `aria-labelledby` |
 | Field | `ui-field` | `ui-input`, `ui-textarea`, `ui-select` in `ui-select-wrap`, `ui-check`, `ui-switch`, `ui-segmented`; `ui-help` (`--bad`) | label `for` matches input `id`; invalid sets `aria-invalid="true"` and `aria-describedby`; a switch sets `role="switch"` and shows On or Off in `ui-switch__state`; a segmented control is `role="radiogroup"` with `role="radio"` and `aria-checked` options |
 | Filters | `ui-filter-bar`, `ui-filter-panel` | `ui-filter-trigger` (`--active`), `ui-filter-group`, `ui-filter-select` (`--active`, `data-active="true"`), `ui-filter-toggle` (`data-state="yes\|no"`, `--yes`, `--no`) | trigger has `aria-expanded`; each `ui-filter-select` has `aria-label`; `ui-filter-toggle` sets `aria-pressed` and pairs an icon with state wording |
+| Media | `ui-media` | part `__missing`; `--media-ratio` | `width`, `height` and `alt` on the image |
 | Menu | `ui-menu` | `ui-menu-item`, `ui-menu-item__hint`, `ui-menu__rule` | trigger has `aria-haspopup` and `aria-expanded`; list is `role="listbox"`, rows `role="option"` with `aria-selected` |
 | Notice | `ui-notice` | `--good`, `--warn`, `--bad`; part `__body`, `__actions` | `role="alert"` for warn and bad, `role="status"` for the rest |
 | Pill | `ui-pill` | `--mid`, `--active`, `--good`, `--warn`, `--bad` | a word, and an icon on every state pill |
 | Popover | `ui-popover` | none | `role="dialog"` and `aria-label`; trigger has `aria-expanded` |
+| Surface scope | `data-surface` | `inverse`, `accent` | none |
 | Surface well | `surface-well` | `--tight` | none |
 | Table | `ui-table` | none | none |
 | Table scroll | `table-scroll` | none | none |

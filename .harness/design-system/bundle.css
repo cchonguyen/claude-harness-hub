@@ -27,7 +27,11 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-sans
 [data-density="compact"] body{font-size:13px;line-height:19px}
 
 /* Type helpers */
-.ui-display{font-family:var(--font-display);font-weight:400;letter-spacing:-0.02em;line-height:1.05;text-wrap:balance;margin:0}
+.ui-display{font-family:var(--font-display);font-weight:var(--display-weight);letter-spacing:-0.02em;line-height:1.05;text-wrap:balance;margin:0}
+.ui-display em,.ui-display i{font-weight:var(--display-em-weight)}
+/* Paragraphs avoid one-word last lines; a proper name or hyphenated word never breaks. */
+p,li,dd,blockquote,figcaption{text-wrap:pretty}
+.ui-nobr{white-space:nowrap}
 .ui-eyebrow{font:500 11px/16px var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted)}
 .ui-data{font:400 13px/20px var(--font-mono);font-variant-numeric:tabular-nums}
 .ui-muted{color:var(--text-muted)}
@@ -96,6 +100,20 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-sans
 .surface-well--tight{border-radius:var(--radius-control)}
 /* A wide table scrolls inside this box. The page body never scrolls sideways. */
 .table-scroll{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
+
+/* Content width and bleed band: the background runs edge to edge, the content stops at --content-max. */
+.ui-content{max-width:var(--content-max);margin-inline:auto}
+.ui-band{padding-inline:max(var(--space-4),calc((100% - var(--content-max)) / 2))}
+
+/* Surface scope: a band or panel on an inverse or accent fill re-themes the text, lines and focus ring inside it. */
+:root{--inverse-ground:var(--text);--inverse-ink:var(--bg)}
+[data-surface="inverse"]{background:var(--inverse-ground);color:var(--inverse-ink);--text:var(--inverse-ink);--text-muted:color-mix(in oklch,var(--inverse-ink) 72%,var(--inverse-ground));--text-faint:color-mix(in oklch,var(--inverse-ink) 62%,var(--inverse-ground));--line:color-mix(in oklch,var(--inverse-ink) 18%,var(--inverse-ground));--line-strong:color-mix(in oklch,var(--inverse-ink) 40%,var(--inverse-ground));--focus:var(--inverse-ink)}
+[data-surface="accent"]{background:var(--accent);color:var(--on-accent);--text:var(--on-accent);--text-muted:color-mix(in oklch,var(--on-accent) 85%,var(--accent));--line:color-mix(in oklch,var(--on-accent) 30%,var(--accent));--line-strong:color-mix(in oklch,var(--on-accent) 55%,var(--accent));--focus:var(--on-accent)}
+
+/* Media frame: space is reserved before the image loads, and a missing image says so. */
+.ui-media{position:relative;display:grid;place-items:center;overflow:hidden;aspect-ratio:var(--media-ratio,4 / 3);background:var(--surface-sunken);border-radius:var(--radius-card)}
+.ui-media>img,.ui-media>video{width:100%;height:100%;object-fit:cover;display:block}
+.ui-media__missing{padding:var(--space-3);font-size:13px;line-height:18px;color:var(--text-faint);text-align:center}
 
 /* Pill */
 .ui-pill{display:inline-flex;align-items:center;gap:var(--space-1);height:24px;padding:0 10px;border:1px solid var(--line);border-radius:var(--radius-pill);background:var(--surface);color:var(--text-muted);font:500 12px/16px var(--font-sans);white-space:nowrap}
