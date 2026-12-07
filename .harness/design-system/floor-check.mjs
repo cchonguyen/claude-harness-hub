@@ -8,11 +8,17 @@
 //   rule 6  phone and desktop     the page never scrolls sideways
 //   plus    zero console errors and uncaught page errors
 //
+// Static check, no browser (--neon):
+//   playbook rule 1  no coloured hairline with same-colour text (faux neon)
+//
 // Usage, from the project root, with the site served:
 //   node .harness/design-system/floor-check.mjs --base http://localhost:4321 --routes / /about/
 // Routes may also come from design-system/floor-routes.json (a JSON array) at the project root.
 // Needs playwright (or @playwright/test) and @axe-core/playwright installed in the project.
 // CHROMIUM_PATH points at a browser binary when Playwright's own is not installed.
+// Faux-neon source check, from the project root, no browser needed:
+//   node .harness/design-system/floor-check.mjs --neon src
+// design-system/neon-allow.json (a JSON array of "path" or "path:line") exempts a spotlight.
 // Exit codes: 0 all clear, 1 a floor rule failed, 2 the check could not run.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -26,13 +32,14 @@ export const VIEWPORTS = [
 export const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
 
 export function parseArgs(argv, cwd = process.cwd()) {
-  const opts = { base: 'http://localhost:4321', routes: [], exclude: [] };
+  const opts = { base: 'http://localhost:4321', routes: [], exclude: [], neon: null };
   let key = null;
   for (const a of argv) {
-    if (a.startsWith('--')) { key = a.slice(2); continue; }
+    if (a.startsWith('--')) { key = a.slice(2); if (key === 'neon') opts.neon ??= []; continue; }
     if (key === 'base') { opts.base = a.replace(/\/$/, ''); key = null; }
     else if (key === 'routes') opts.routes.push(a);
     else if (key === 'exclude') opts.exclude.push(a);
+    else if (key === 'neon') opts.neon.push(a);
   }
   if (!opts.routes.length) {
     const file = path.join(cwd, 'design-system', 'floor-routes.json');
@@ -74,6 +81,99 @@ export function summarize(results) {
   }
   lines.push(failed ? `FLOOR CHECK: FAIL (${failed} problem${failed === 1 ? '' : 's'})` : `FLOOR CHECK: PASS (${results.length} page views)`);
   return { lines, code: failed ? 1 : 0 };
+}
+
+// Faux neon: a coloured outline on a piece whose text is the same colour. Neutral families never count.
+const NEON_FAMILIES = 'accent|good|warn|bad|second|violet|purple|indigo|blue|sky|cyan|teal|emerald|green|lime|yellow|amber|orange|red|rose|pink|fuchsia';
+const NEON_CLASS_BORDER = new RegExp(`(?<![\\w-])border-(${NEON_FAMILIES})(?:-\\d{2,3})?(?:\\/\\d+)?(?![\\w-])`, 'g');
+const NEON_CLASS_TEXT = new RegExp(`(?<![\\w-])text-(${NEON_FAMILIES})(?:-\\d{2,3})?(?![\\w-])`, 'g');
+const NEON_TOKEN = 'accent|good|warn|bad|second|neon-[a-z]+';
+const NEON_STRING = /"([^"\n]*)"|'([^'\n]*)'|`([^`\n]*)`/g;
+const NEON_CSS_BLOCK = /\{([^{}]*)\}/g;
+const NEON_CSS_BORDER = new RegExp(`(?<![\\w-])border(?:-color)?\\s*:[^;]*var\\(--(${NEON_TOKEN})\\)`, 'g');
+const NEON_CSS_COLOR = new RegExp(`(?<![\\w-])color\\s*:\\s*var\\(--(${NEON_TOKEN})\\)`, 'g');
+const NEON_EXTS = new Set(['.tsx', '.ts', '.jsx', '.js', '.astro', '.html', '.css', '.vue', '.svelte']);
+const NEON_SKIP_DIRS = new Set(['node_modules', 'dist', '.git', '.harness', 'tests']);
+
+const captures = (re, s) => new Set([...s.matchAll(re)].map((m) => m[1]));
+const lineOf = (text, index) => text.slice(0, index).split('\n').length;
+
+/** Find faux-neon pieces in one file's text. Returns [{file, line, colour, snippet}]. */
+export function findFauxNeon(text, file) {
+  const findings = [];
+  const lines = text.split('\n');
+  lines.forEach((ln, i) => {
+    for (const m of ln.matchAll(NEON_STRING)) {
+      const body = m[1] ?? m[2] ?? m[3] ?? '';
+      const borders = captures(NEON_CLASS_BORDER, body);
+      if (!borders.size) continue;
+      const texts = captures(NEON_CLASS_TEXT, body);
+      const colour = [...borders].find((c) => texts.has(c));
+      if (colour) findings.push({ file, line: i + 1, colour, snippet: ln.trim().slice(0, 160) });
+    }
+  });
+  for (const m of text.matchAll(NEON_CSS_BLOCK)) {
+    const borders = captures(NEON_CSS_BORDER, m[1]);
+    if (!borders.size) continue;
+    const colours = captures(NEON_CSS_COLOR, m[1]);
+    const colour = [...borders].find((c) => colours.has(c));
+    if (colour) findings.push({ file, line: lineOf(text, m.index), colour, snippet: m[0].replace(/\s+/g, ' ').trim().slice(0, 160) });
+  }
+  return findings.sort((a, b) => a.line - b.line);
+}
+
+const toPosix = (p) => p.replace(/\\/g, '/').replace(/^\.\//, '');
+
+function neonAllowlist(cwd) {
+  const allow = { files: new Set(), lines: new Set() };
+  const file = path.join(cwd, 'design-system', 'neon-allow.json');
+  if (!fs.existsSync(file)) return allow;
+  for (const entry of JSON.parse(fs.readFileSync(file, 'utf8'))) {
+    const m = /^(.+):(\d+)$/.exec(entry);
+    if (m) allow.lines.add(`${toPosix(m[1])}:${m[2]}`);
+    else allow.files.add(toPosix(entry));
+  }
+  return allow;
+}
+
+function collectFiles(p, out) {
+  if (!fs.existsSync(p)) return out;
+  if (!fs.statSync(p).isDirectory()) { out.push(p); return out; }
+  for (const d of fs.readdirSync(p, { withFileTypes: true })) {
+    if (d.isDirectory()) { if (!NEON_SKIP_DIRS.has(d.name)) collectFiles(path.join(p, d.name), out); }
+    else out.push(path.join(p, d.name));
+  }
+  return out;
+}
+
+/** Walk the given files and folders and return every faux-neon finding, minus the allowlist. */
+export function scanNeon(paths, cwd = process.cwd()) {
+  const allow = neonAllowlist(cwd);
+  const files = paths
+    .flatMap((p) => collectFiles(path.resolve(cwd, p), []))
+    .filter((f) => NEON_EXTS.has(path.extname(f)) && !/\.test\./.test(path.basename(f)));
+  const findings = [];
+  for (const abs of files) {
+    const rel = toPosix(path.relative(cwd, abs));
+    if (allow.files.has(rel)) continue;
+    for (const f of findFauxNeon(fs.readFileSync(abs, 'utf8'), rel)) {
+      if (!allow.lines.has(`${rel}:${f.line}`)) findings.push(f);
+    }
+  }
+  return findings;
+}
+
+/** Turn faux-neon findings into report lines and an exit code. */
+export function neonReport(findings) {
+  const lines = findings.map((f) => `✗ ${f.file}:${f.line} ${f.colour} ${f.snippet}`);
+  lines.push(findings.length ? `NEON CHECK: FAIL (${findings.length})` : 'NEON CHECK: PASS');
+  return { lines, code: findings.length ? 1 : 0 };
+}
+
+export function runNeon(paths, cwd = process.cwd()) {
+  const { lines, code } = neonReport(scanNeon(paths, cwd));
+  for (const l of lines) console.log(l);
+  return code;
 }
 
 function load(cwd) {
@@ -133,7 +233,11 @@ export async function run(opts, cwd = process.cwd()) {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  run(parseArgs(process.argv.slice(2))).then((code) => { process.exitCode = code; }, (err) => {
+  const opts = parseArgs(process.argv.slice(2));
+  const job = opts.neon
+    ? Promise.resolve().then(() => runNeon(opts.neon.length ? opts.neon : ['src']))
+    : run(opts);
+  job.then((code) => { process.exitCode = code; }, (err) => {
     console.error(`FLOOR CHECK: could not run. ${err.message}`);
     process.exitCode = 2;
   });
