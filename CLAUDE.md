@@ -72,6 +72,7 @@ Slice colour tags: `[UI / VISUAL]` needs typecheck only. `[CORE / DATA]` needs t
 
 ## Threads
 - Send follow-up work to the thread that already owns it, with `message_thread`. Do not open a new thread for it.
+- Reply first, fix second (standing rule, Charlie, 2026-12-09). When the operator reports a live error, post a message within 2 minutes with the likely cause and an estimate ("found it, live in about 10 minutes"). Then post a message, not only a checklist update, when the fix is ready for checks and again when it is live. A checklist update sends no alert, so it does not count as a reply. "Definition of done" governs when you say "done", not when you may speak.
 
 ## When blocked
 Finish everything that does not depend on the blocker first. Then end your reply with a `Needed from you:` block of numbered, concrete steps. Put nothing after it.
