@@ -93,7 +93,7 @@ export function detectNaturalLull(root) {
 
   const lulls = [];
 
-  // Check 2: 2-Strike restore was triggered
+  // Check 1: 2-Strike restore was triggered
   if (fs.existsSync(strikePath)) {
     try {
       const strikes = JSON.parse(fs.readFileSync(strikePath, 'utf8'));
@@ -104,7 +104,7 @@ export function detectNaturalLull(root) {
     } catch {}
   }
 
-  // Check 3: Risk or domain shift ahead in PROGRESS.md
+  // Check 2: Risk or domain shift ahead in PROGRESS.md
   if (fs.existsSync(progressPath)) {
     try {
       const lines = fs.readFileSync(progressPath, 'utf8').split('\n');

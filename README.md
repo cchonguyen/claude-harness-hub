@@ -44,10 +44,10 @@ node --test plugins/harness/test/run.test.mjs .harness/hooks/lib/*.test.mjs .har
 ## How the harness works
 
 - **Hooks** are scripts that Claude Code runs before and after it uses a tool. For example, they block edits to protected files and log failed commands.
-- **Slices** split work into small, named units in `.spec/PROGRESS.md`. A slice is only edited while it is marked in progress.
+- **Slices** split work into small, named units in `.spec/PROGRESS.md`. An edit with no slice in progress, or outside the slice's target files, raises a warning.
 - **Subagents** are narrow helpers, such as a planner, an engineer, or an auditor, each with limited tools and a chosen model.
 - **Spokes** are project repositories that copy the engine files from this hub. `.harness/scripts/hub-sync.mjs` handles the copy. See the "Spoke Connection Contract" in `.spec/SYSTEM_SPEC.md`.
-- **Most guards warn instead of blocking.** Only a short list refuses outright: force pushes, branch deletes, deploys, visibility changes, and edits to engine files inside a spoke. `.spec/HARNESS_SPEC.md` section 5 lists which is which.
+- **Most guards warn instead of blocking.** Only a short list refuses outright: force pushes, branch deletes, deploys, visibility changes, and edits to engine files inside a spoke. `.spec/HARNESS_SPEC.md` section 3 lists which is which.
 
 Some notes mention Google Antigravity, Google AI Studio, or Gemini. Those are other AI tools the harness can hand a task to. They are optional, and the core harness does not depend on them.
 
@@ -97,8 +97,12 @@ Most Atlas files have a soft line cap in `thresholds.json`. `npm run lint` repor
 ### Guardrails
 
 - **Hook adapter (`.harness/hooks/adapter.mjs`):** Converts tool calls from Claude Code (`.claude/settings.json`) and Antigravity (`.agents/hooks.json`) into one format, so both tools run the same guard scripts.
-- **Two-strike circuit breaker (`freeze-black-box.mjs`):** If `gf-coder` makes 2 exploratory searches or fails its tests twice, the script writes the diff and the error output to `.spec/BLACK_BOX.md`. It then stashes the changes as `black-box/<slice-id>` and hands the slice back to `el-architect`.
-- **Finishing a slice (`finish-slice.mjs`, `referee.mjs`):** Runs `npm test` when the repo has one, marks the slice `[x]` in `.spec/PROGRESS.md` and commits it. No Referee or telemetry trailers are stamped (retired in Harness Lite, 2026-12-14). Files changed outside the slice's `Target files:` do not block the finish; they are recorded in a `Scope-Widened:` trailer. It does not start the next slice (owner decision, 2026-11-06). Archiving finished slices to `HISTORY.md` is a separate step: `node .harness/scripts/navigator.mjs --archive`.
+- **Two-strike circuit breaker (`post-tool-failure.mjs`, `freeze-black-box.mjs`):** The same failing command twice prints a stop-guessing notice. A `gf-coder` that hits it runs `freeze-black-box.mjs`, which writes the diff and the error output to `.spec/BLACK_BOX.md`, stashes the changes as `black-box/<slice-id>` and hands the slice back to `el-architect`.
+- **Finishing a slice (`finish-slice.mjs`):** Marks the slice `[x]` in `.spec/PROGRESS.md` and commits it; the pull request's `pr-check` is the verifier. No Referee or telemetry trailers are stamped (retired in Harness Lite, 2026-12-14). Files changed outside the slice's `Target files:` do not block the finish; they are recorded in a `Scope-Widened:` trailer. It does not start the next slice (owner decision, 2026-11-06). Archiving finished slices to `HISTORY.md` is a separate step: `node .harness/scripts/navigator.mjs --archive`.
+
+### Telemetry
+
+Every hook appends one JSON line per event to `.spec/.events/<session>.jsonl` (never committed). `node .harness/scripts/triage-events.mjs` summarises failures per session. Commit receipts and the per-call session log were retired in December 2026 (`.spec/DECISIONS.md`, ADR-013).
 
 ### Slice commands
 

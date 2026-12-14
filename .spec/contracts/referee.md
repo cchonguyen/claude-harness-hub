@@ -1,30 +1,14 @@
-# Protocol Contract: Neutral Referee & Verification Trailers (Atlas Sector 310)
+# Contract: Referee script (Atlas Sector 310)
 
-Defines the neutral arbiter protocol, Git commit trailer specification, and tree integrity verification.
+`referee.mjs` is a zero-dependency script that reads repository state and never edits source code.
 
-## 1. Neutral Arbiter (`referee.mjs`)
-`referee.mjs` is a zero-dependency, neutral arbiter that verifies repository health, scope adherence, and slice completion:
-- **Scope Neutrality**: Reads target file scope strictly from `HEAD:.spec/PROGRESS.md` via `git show HEAD:.spec/PROGRESS.md`. Workers cannot retrospectively widen scope by editing the working copy.
-- **Verification Rule**: Runs the slice's designated verification command and evaluates test coverage rules (e.g. required assertions for `[CORE / DATA]`).
-- **Read-Only Operation**: The referee evaluates repository state but never mutates application source code directly.
+## Status (Harness Lite, 2026-12-14)
+- `finish-slice.mjs` no longer stamps `Referee-Verdict`, `Referee-Tree`, `Referee-Engine` or `Telemetry-*` trailers (slice 21.259). CI (`pr-check`) is the verifier.
+- `finish-slice.mjs` still adds `Scope-Widened: <files>` when files outside `Target files:` changed, and `Spec-Bypass:` trailers copied from an on-the-fly anchor. Both are information, not gates.
 
-## 2. Git Commit Trailers
-When a slice passes verification, `finish-slice.mjs` formats and commits the slice with three Git trailers:
-- `Referee-Verdict: VERIFIED` — Attests that all verification checks passed.
-- `Referee-Tree: <tree-sha>` — Tree SHA from `git rev-parse HEAD^{tree}`, locking exact repository content.
-- `Referee-Engine: <referee-sha256>` — SHA-256 hash of the `referee.mjs` script that evaluated the slice.
+## What the script still does
+- **`verifyHeadTrust`** (used by `baton-pickup.mjs`): trusts `HEAD` only when it carries `Referee-Verdict: VERIFIED`, the tree matches `Referee-Tree`, the working tree is clean and the engine hash matches. New commits carry no trailer, so `/pickup` re-runs the quick checks.
+- **`checkScopeFromHead`**: compares a branch diff with the target files read from `HEAD:.spec/PROGRESS.md`, so the working copy cannot widen scope after the fact.
+- **`detectNaturalLull`**: flags a stopping point after a 2-strike restore, before a `[RED]` slice or a risk or domain shift, or when every slice in `PROGRESS.md` is done. The session tool-call counters it once read were retired in slice 21.267.
 
-It adds two more trailers when they apply, and warns instead of refusing:
-- `Scope-Widened: <files>` — files changed outside the slice's `Target files:`.
-- `Main-Thread-Writes: <files>` — source files the main thread wrote instead of a subagent.
-
-Never type these trailers by hand. After merging `main` into a branch, `finish-slice.mjs --restamp` re-stamps the head once tests pass.
-
-## 3. Audit Marker Threat Model
-The `Referee-*` commit trailers operate as deterministic audit markers and tree integrity fingerprints:
-- **Post-Verification Tampering**: Verifying `git rev-parse HEAD^{tree}` against `Referee-Tree` guarantees no uncommitted or cherry-picked changes modified the tree after verification.
-- **Engine Drift**: The `Referee-Engine` hash ensures verification was performed by the authentic repository referee script rather than a spoofed or outdated engine.
-- **Boundary**: These markers guard against workspace mutation, engine drift, and branch skew; they are deterministic repository integrity markers, not public-key identity signatures.
-
-## 4. Zero-Turn Baton Pickup
-Downstream agents reading `HEAD` verify `Referee-Verdict: VERIFIED`, clean `git status --porcelain`, and matching `Referee-Tree` to trust prior work without re-executing expensive test suites.
+The trailer threat model that used to live here is in git history and in `.spec/archive/HARNESS_SPEC_2026-11-06.md`.

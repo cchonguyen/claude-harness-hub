@@ -168,6 +168,8 @@ Source: Operator RFC, Antigravity adversarial review, and Claude architectural r
    - Agents announce dispatch on Line 1: `🐘 Dispatching Elephant subagent (<name>)...` or `🐠 Dispatching Goldfish subagent (<name>)...`.
 
 ### 5.B Neutral Referee & Verification Trailers
+**Status (Harness Lite, 2026-12-14):** `finish-slice.mjs` no longer stamps Referee or telemetry trailers (slice 21.259); CI is the verifier. Item 3 therefore finds no trailer on new commits, and `/pickup` re-runs the quick checks. Item 4 keeps only the strike, risk-shift and all-done checks (session counters retired in slice 21.267). As built: `.spec/HARNESS_SPEC.md`.
+
 1. **Neutral Arbiter (`referee.mjs`):**
    - Pure, zero-dependency Node script that evaluates repository health, scope adherence, test rules, and natural lulls. Never modifies application source code.
    - **Scope Neutrality:** Reads target files from `HEAD:.spec/PROGRESS.md` (`git show HEAD:.spec/PROGRESS.md`), not the mutable working copy, preventing workers from retroactively widening scope.
@@ -181,9 +183,7 @@ Source: Operator RFC, Antigravity adversarial review, and Claude architectural r
    - On `/pickup`, if `HEAD` carries `Referee-Verdict: VERIFIED`, `git status --porcelain` is clean, and `git rev-parse HEAD^{tree}` matches `Referee-Tree`, prior work is trusted via deterministic tree integrity and engine fingerprinting without re-running checks in Claude.
 4. **Natural Lull Detection:**
    - Detected deterministically in `referee.mjs` at clean slice commit boundaries without LLM tokens:
-     - Cumulative session tool calls `>= 40` or committed slices `>= 3`.
      - Upcoming slice is `[RED]`, or transitions between `[GREEN]` and `[YELLOW]` or `[CORE / DATA]` and `[UI / VISUAL]`.
-     - Milestone heading complete in `PROGRESS.md`.
+     - Every slice in `PROGRESS.md` is complete.
      - Immediately after a 2-strike restore.
    - Halts `/implement` auto-chaining cleanly.
-   - Mid-slice backstop in `post-tool-scrub.mjs`: emits a 1-line soft advisory nudge when mutating tool calls (`Edit`/`Write`/`Bash`) on the active slice reach 15.

@@ -20,7 +20,7 @@ The single entry point and registry for harness-hub specification artifacts. Def
 
 ## Sector 300 Contracts
 - `305` [.harness/config/thresholds.json](../.harness/config/thresholds.json) — System thresholds & line budgets
-- `310` [.spec/contracts/referee.md](contracts/referee.md) — Neutral Referee arbiter & trailer contract
+- `310` [.spec/contracts/referee.md](contracts/referee.md) — Referee script: baton trust check and lull detection (trailers retired)
 - `320` [.spec/contracts/circuit-breaker.md](contracts/circuit-breaker.md) — Circuit breakers & freeze protocol
 - `330` [.spec/contracts/baton-pass.md](contracts/baton-pass.md) — Dual platform handoff contract
 - `340` [.spec/contracts/review-relay.md](contracts/review-relay.md) — Structured review registry & PR scope gate
@@ -28,6 +28,7 @@ The single entry point and registry for harness-hub specification artifacts. Def
 ## Sector 400 System Spec
 - `400` [.spec/SYSTEM_SPEC.md](SYSTEM_SPEC.md) — System specification & contracts (design intent)
 - `401` [.spec/HARNESS_SPEC.md](HARNESS_SPEC.md) — As-built harness specification (what runs today)
+- `402` [.spec/archive/HARNESS_SPEC_2026-11-06.md](archive/HARNESS_SPEC_2026-11-06.md) — 2026-11-06 as-built spec with its audit and drift register (history)
 - `410` [.spec/DECISIONS.md](DECISIONS.md) — Architecture Decision Records (ADRs)
 - `420` [.spec/OVERVIEW.md](OVERVIEW.md) — Project overview & test status
 - `430` [.spec/AI_STUDIO_RULES.md](AI_STUDIO_RULES.md) — AI Studio rules template
