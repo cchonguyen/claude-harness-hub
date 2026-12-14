@@ -245,11 +245,10 @@ test('adhoc: refuses empty, 5 or more, absolute, parent and PROGRESS.md targets'
   assertAdhocRefused(dir, { targets: 'src/a.mjs, .spec/PROGRESS.md' }, /PROGRESS\.md/);
 });
 
-test('adhoc: refuses a Red tripwire target', () => {
+test('adhoc: refuses an owner tripwire target only', () => {
   const dir = makeRepo();
-  assertAdhocRefused(dir, { targets: 'package.json' }, /Red tripwire/);
-  assertAdhocRefused(dir, { targets: 'AGENTS.md' }, /Red tripwire/);
-  assertAdhocRefused(dir, { targets: 'src/auth.ts' }, /Red tripwire/);
+  assertAdhocRefused(dir, { targets: 'src/auth.ts' }, /owner tripwire/);
+  assertAdhocRefused(dir, { targets: 'db/schema.sql' }, /owner tripwire/);
 });
 
 test('adhoc: engine-locked targets are refused in a spoke but allowed in the hub', () => {
@@ -281,4 +280,9 @@ test('adhoc: --issue is optional; the line has no Issue field and the id is the 
   assert.equal(parseSliceLine(line).verify, 'node --test src/a.test.mjs');
   const body = execFileSync('git', ['log', '-1', '--format=%B'], { cwd: dir, encoding: 'utf8' });
   assert.match(body, /^Spec-Bypass: on-the-fly slice \(issue opened from the PR\)$/m);
+});
+
+test('adhoc: a non-owner tripwire target (package.json, AGENTS.md) is allowed', () => {
+  const dir = makeRepo();
+  assert.equal(startAdhoc(dir, { ...ADHOC, targets: 'package.json,AGENTS.md' }).success, true);
 });
