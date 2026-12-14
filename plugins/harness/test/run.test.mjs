@@ -6,7 +6,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { findHarnessRoot, parsePayload, run, ADAPTER } from '../hooks/run.mjs';
-import { STANDING_RULES, sessionStartOutput } from '../hooks/standing-rules.mjs';
+import { STANDING_RULES, sessionStartOutput, contractText, MAX_CONTRACT_CHARS } from '../hooks/standing-rules.mjs';
 
 function tmpRepo(adapterBody) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'harness-run-'));
@@ -86,11 +86,24 @@ test('hooks.json routes every event through run.mjs', () => {
   }
 });
 
-test('standing rules hook emits SessionStart context with the auto-merge rule', () => {
+test('standing rules hook emits the shared contract as SessionStart context', () => {
   const out = JSON.parse(sessionStartOutput());
   assert.equal(out.hookSpecificOutput.hookEventName, 'SessionStart');
-  assert.match(out.hookSpecificOutput.additionalContext, /Auto-merge: when a pull request is green/);
-  assert.equal(STANDING_RULES.length, 3);
+  const ctx = out.hookSpecificOutput.additionalContext;
+  assert.match(ctx, /^# Harness contract/);
+  assert.match(ctx, /Merge a pull request yourself when its checks are green and Charlie approved the work/);
+  assert.match(ctx, /Use `gh api`/);
+  assert.match(ctx, /Completion loop/);
+});
+
+test('shared contract stays under the hook output limit', () => {
+  assert.ok(contractText().length < MAX_CONTRACT_CHARS, `contract is ${contractText().length} characters`);
+});
+
+test('standing rules hook falls back to the short rules when contract.md is missing', () => {
+  const text = contractText('/nonexistent/contract.md');
+  assert.equal(text, STANDING_RULES.join('\n'));
+  assert.match(text, /Auto-merge: when a pull request is green/);
 });
 
 test('standing rules hook is registered as its own SessionStart command, outside run.mjs', () => {
