@@ -1,6 +1,6 @@
 {
   "name": "harness",
-  "version": "0.3.2",
-  "description": "Carries the Elephant and Goldfish subagents and the harness hooks into Claude project threads. Hooks forward to each repo's own .harness/hooks/ and do nothing in repos without them.",
+  "version": "0.4.0",
+  "description": "Carries the shared harness contract, the subagents and the harness hooks into Claude project threads. The contract is added once per thread; hooks forward to each repo's own .harness/hooks/ and do nothing in repos without them.",
   "author": { "name": "cchonguyen" }
 }
