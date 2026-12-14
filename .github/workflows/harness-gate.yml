@@ -59,8 +59,11 @@ jobs:
             echo "PR already links an issue."
             exit 0
           fi
-          ISSUE_TEXT="Opened by the harness gate for PR #$PR_NUMBER, which linked no issue."
-          NEW_URL=$(gh issue create --repo "$REPO" --title "$PR_TITLE" --body "$ISSUE_TEXT" --label slice 2>/dev/null) \
+          # Threads do not open slice issues first (Harness Lite, slice 21.264): the gate opens one here.
+          ISSUE_TEXT="Slice issue opened by the harness gate for PR #$PR_NUMBER. Its status follows the pull request."
+          PROJECT_LABEL="project:$(printf '%s' "${REPO##*/}" | tr '[:upper:]' '[:lower:]')"
+          NEW_URL=$(gh issue create --repo "$REPO" --title "$PR_TITLE" --body "$ISSUE_TEXT" --label slice --label "$PROJECT_LABEL" 2>/dev/null) \
+            || NEW_URL=$(gh issue create --repo "$REPO" --title "$PR_TITLE" --body "$ISSUE_TEXT" --label slice 2>/dev/null) \
             || NEW_URL=$(gh issue create --repo "$REPO" --title "$PR_TITLE" --body "$ISSUE_TEXT")
           if [ -z "$NEW_URL" ]; then
             echo "Could not open an issue for PR #$PR_NUMBER."
