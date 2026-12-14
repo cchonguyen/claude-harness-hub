@@ -2,7 +2,6 @@
 description: Record a new operator rule in this project's .claude/project-rules.md (hub-wide only on request)
 argument-hint: [rule in plain English] | promote <candidate>
 allowed-tools: Bash(node *), Edit, Write, mcp__github__create_pull_request
-disable-model-invocation: true
 ---
 0. If `$ARGUMENTS` starts with `promote`, do not add a rule. Instead, move the named candidate (by its text or number) from `## Pending Rule Candidates — not in force` to `## Active Project Rules` in `.claude/project-rules.md`. Then output a 1-line receipt and stop.
 1. Otherwise, append the rule concisely under `## Active Project Rules` in `.claude/project-rules.md`:

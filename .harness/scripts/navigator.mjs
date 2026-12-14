@@ -64,9 +64,6 @@ export function parseAtlasIndex(indexPath) {
   return { entries, sections, raw };
 }
 
-// Backward compatibility alias
-export const parseDeweyIndex = parseAtlasIndex;
-
 export function extractAtlasCoords(text) {
   const coords = new Set();
   if (!text) return coords;
@@ -107,9 +104,6 @@ export function extractAtlasCoords(text) {
 
   return coords;
 }
-
-// Backward compatibility alias
-export const extractDeweyRefs = extractAtlasCoords;
 
 export function checkAtlasReferences(root) {
   const atlasPath = path.join(root, '.spec', 'ATLAS.md');
@@ -181,9 +175,6 @@ export function checkAtlasReferences(root) {
 
   return { brokenRefs, brokenLinks, unindexedSpecFiles };
 }
-
-// Backward compatibility alias
-export const checkDeweyReferences = checkAtlasReferences;
 
 export function checkLineBudgets(root, thresholds) {
   const violations = [];
@@ -270,9 +261,6 @@ export function navigatorCheck(root) {
     unindexedSpecFiles,
   };
 }
-
-// Backward compatibility alias
-export const librarianCheck = navigatorCheck;
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   ensureHarnessRoot();

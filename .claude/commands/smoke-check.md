@@ -1,7 +1,6 @@
 ---
 description: Read-only feasibility and collision check before any code is written
 allowed-tools: Read, Glob, Grep
-disable-model-invocation: true
 ---
 Check the proposed task below against the repo. Do NOT write, edit, create, move, or delete any file, and do NOT run commands that change disk state, including `.spec/` files.
 
