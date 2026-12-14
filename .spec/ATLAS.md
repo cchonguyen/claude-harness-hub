@@ -40,3 +40,4 @@ The single entry point and registry for harness-hub specification artifacts. Def
 - `446` [.spec/plans/harness-consistency.md](plans/harness-consistency.md) — One consistent harness for all repos (slices 19.1 to 19.3)
 - `447` [.spec/plans/harness-lean.md](plans/harness-lean.md) — Lean harness plan (slices 20.1 to 20.10)
 - `448` [.spec/plans/harness-lean-followups.md](plans/harness-lean-followups.md) — Settled audit decisions (slices 20.241, 20.242)
+- `449` [.spec/plans/harness-lite.md](plans/harness-lite.md) — Harness Lite plan from the 2026-12-14 audit (slices 21.257 to 21.264)
