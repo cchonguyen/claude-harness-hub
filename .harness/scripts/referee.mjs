@@ -88,24 +88,10 @@ export function checkScopeFromHead(root, base = 'origin/main', head = 'HEAD') {
 }
 
 export function detectNaturalLull(root) {
-  const telemetryPath = path.join(root, '.spec', '.session-telemetry.json');
   const progressPath = path.join(root, '.spec', 'PROGRESS.md');
   const strikePath = path.join(root, '.spec', '.strike-counter.json');
 
   const lulls = [];
-
-  // Check 1: Session tool calls >= 40 or slices committed >= 3
-  if (fs.existsSync(telemetryPath)) {
-    try {
-      const telem = JSON.parse(fs.readFileSync(telemetryPath, 'utf8'));
-      if ((telem.totalToolCalls || 0) >= 40) {
-        lulls.push(`Cumulative session tool calls reached ${telem.totalToolCalls} (>= 40 threshold)`);
-      }
-      if ((telem.slicesCommitted || 0) >= 3) {
-        lulls.push(`Slices committed in this session reached ${telem.slicesCommitted} (>= 3 threshold)`);
-      }
-    } catch {}
-  }
 
   // Check 2: 2-Strike restore was triggered
   if (fs.existsSync(strikePath)) {
