@@ -2,7 +2,6 @@
 description: Parse external Gemini audit verdict into .spec/SYSTEM_SPEC.md and .spec/PROGRESS.md
 argument-hint: [pasted verdict | verdict | --from-file | --from-pr <number>]
 allowed-tools: Read, Edit, mcp__github__pull_request_read, Bash(node *)
-disable-model-invocation: true
 ---
 Ingest external audit feedback according to $ARGUMENTS:
 

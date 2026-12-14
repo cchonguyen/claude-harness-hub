@@ -1,5 +1,5 @@
 ---
-description: Zero-turn baton pickup from Antigravity/Gemini handoff
+description: Zero-turn baton pickup from Antigravity/Gemini handoff (local Claude Code only; project threads cannot run it)
 allowed-tools: Bash(node *)
 disable-model-invocation: true
 ---

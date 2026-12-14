@@ -2,7 +2,6 @@
 description: Package spec or git diff for zero-cost external Gemini review
 argument-hint: [spec|audit|arch|overview|diff]
 allowed-tools: Bash(node *), mcp__github__add_issue_comment
-disable-model-invocation: true
 ---
 Bundle status: !`node "${CLAUDE_PROJECT_DIR}/.harness/scripts/bundle-handoff.mjs" $ARGUMENTS`
 

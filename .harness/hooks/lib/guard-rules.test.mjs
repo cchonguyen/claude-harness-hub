@@ -189,7 +189,7 @@ test('goldfish target locks block editing files outside active slice Target file
 test('role resolution identifies subagents vs coordinator', () => {
   assert.equal(resolveRole({ agent: 'goldfish-coder' }), 'goldfish');
   assert.equal(resolveRole({ tool_input: { subagent_type: 'elephant' } }), 'elephant');
-  assert.equal(resolveRole({ subagent: 'librarian' }), 'librarian');
+  assert.equal(resolveRole({ subagent: 'navigator' }), 'navigator');
   assert.equal(resolveRole({ agent: 'git-clerk' }), 'git-clerk');
   assert.equal(resolveRole({}), 'coordinator');
   assert.equal(resolveRole({ agent_type: 'el-architect' }), 'elephant');

@@ -71,7 +71,7 @@ export function resolveRole(event = {}) {
 
   if (agentField.includes('goldfish') || agentField.includes('gf-')) return 'goldfish';
   if (agentField.includes('elephant') || agentField.includes('architect') || agentField.includes('el-')) return 'elephant';
-  if (agentField.includes('librarian') || agentField.includes('navigator')) return 'librarian';
+  if (agentField.includes('navigator')) return 'navigator';
   if (agentField.includes('git-clerk') || agentField.includes('gitclerk') || agentField.includes('gf-clerk')) return 'git-clerk';
   // Claude Code sends agent_id on hook events fired inside a subagent: never the coordinator.
   if (typeof event.agent_id === 'string' && event.agent_id.trim()) return 'goldfish';
