@@ -9,5 +9,5 @@ argument-hint: <file> <what to change>
 5. Run `node .harness/scripts/start-slice.mjs --adhoc --tag ui --targets <file> --title "<what to change>" --verify "<quick check command>" --issue <N> --reason "<operator request>"`. It writes the slice line, marks it `[IN_PROGRESS]` and commits the anchor.
 6. Make the change to that file only.
 7. Run the quick checks from `CLAUDE.md` once, after the final edit.
-8. Run `node .harness/scripts/finish-slice.mjs "<msg>"`. It closes the slice `[x]` and stamps the Referee trailers in the same turn. Never mark `[x]` by hand.
+8. Run `node .harness/scripts/finish-slice.mjs "<msg>"`. It closes the slice `[x]` and commits it in the same turn. Never mark `[x]` by hand.
 9. Output a 1-line receipt.

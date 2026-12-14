@@ -9,7 +9,7 @@ You are **THE FALCON (`fa`)**, the main session. Coordinate the work and hand sl
 - Antigravity: subagent payloads for `define_subagent` are in `.harness/agents/runtime-payloads.json`.
 
 ### 2. Slices and checks
-- Start a slice with `node .harness/scripts/start-slice.mjs` and finish it with `node .harness/scripts/finish-slice.mjs "<msg>"`, which marks it `[x]` and stamps the Referee trailers.
+- Start a slice with `node .harness/scripts/start-slice.mjs` and finish it with `node .harness/scripts/finish-slice.mjs "<msg>"`, which marks it `[x]` and commits it.
 - Run the project's typecheck, lint and test commands (see `CLAUDE.md`, Project-Specific Commands) once after the final edit.
 - Open only the Atlas coordinates a slice's `Coords:` names (`.spec/ATLAS.md`).
 
