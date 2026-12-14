@@ -3,6 +3,10 @@
 # Claude Code loads any plugin folder under ~/.claude/skills/ as "<name>@skills-dir",
 # with its agents (harness:gf-coder, harness:el-architect, ...) and its hooks.
 # The hooks run each repo's own .harness/hooks/ and do nothing in repos without it.
+# Cloud sessions start from a cached snapshot of this script's result, so it does not run per session.
+# Changing this script's text (or the allowed hosts) rebuilds the snapshot; so does cache expiry.
+# Between rebuilds, the plugin's SessionStart hook refreshes the install from the hub (hooks/refresh.mjs).
+# Snapshot stamp, bump to force a rebuild after a change to hooks.json or the agents: 2026-12-14
 set -u
 DEST="$HOME/.claude/skills/harness"
 TMP="$(mktemp -d)"
@@ -12,6 +16,7 @@ if curl -fsSL https://codeload.github.com/cchonguyen/claude-harness-hub/tar.gz/r
   mkdir -p "$HOME/.claude/skills"
   rm -rf "$DEST"
   mv "$TMP/harness" "$DEST"
+  date -u +%Y-%m-%dT%H:%M:%SZ > "$DEST/INSTALLED_AT"
   echo "harness plugin installed at $DEST"
   ver="$(grep -o '"version": *"[^"]*"' "$DEST/.claude-plugin/plugin.json" | sed 's/.*"\([^"]*\)"$/\1/')"
   echo "harness plugin version $ver"

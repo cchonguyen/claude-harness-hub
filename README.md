@@ -60,7 +60,9 @@ To turn it on for a project:
 2. Select **Setup script**, paste the contents of `plugins/harness/setup-script.sh`, and click **Save changes**.
 3. Start a new thread and ask whether `harness:gf-coder` is in its agent list.
 
-The environment caches setup for about seven days. A plugin change on `main` reaches threads when the cache rebuilds. In a thread that has this hub repo attached, the plugin's SessionStart hook (`plugins/harness/hooks/refresh.mjs`) also copies `plugins/harness` over the installed copy when the repo's plugin version is higher, so bump `version` in `plugins/harness/.claude-plugin/plugin.json` with any plugin change.
+New sessions start from a cached snapshot of the setup script's result, so the script does not run per session. The snapshot rebuilds when the script's text or the allowed hosts change, or when the cache expires (documented as about two days; a five-day-old snapshot was seen on 2026-12-14). `INSTALLED_AT` in the installed plugin folder shows when it last ran.
+
+Between rebuilds, the plugin's SessionStart hook (`standing-rules.mjs`, through `hooks/refresh.mjs`) copies a newer `plugins/harness` over the installed copy before it adds the contract. It looks in the project folder, then in each repo folder directly under it (where project threads keep the hub), then, in cloud sessions only, downloads hub `main`. So bump `version` in `plugins/harness/.claude-plugin/plugin.json` with any plugin change. Hook scripts and the contract update in the same session; a change to `hooks.json` or the agents waits for the next snapshot, so bump the stamp line in the setup script and paste it into the environment when one has to land now.
 
 ## Architecture: Elephant, Falcon, Goldfish
 

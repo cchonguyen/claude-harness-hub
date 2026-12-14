@@ -22,15 +22,14 @@ adapter.mjs normalizes Claude Code and Antigravity payloads, runs .harness/hooks
 ```
 
 - Each repo runs the engine version it last synced, whatever plugin version is installed.
-- The environment caches setup for about seven days. In a thread with the hub attached, `hooks/refresh.mjs` copies a newer `plugins/harness` over the installed one at session start, so bump the plugin version with every plugin change.
+- Sessions start from a cached snapshot of the setup script (rebuilt when the script text or hosts change, or on expiry). At session start `standing-rules.mjs` runs `hooks/refresh.mjs` first: it copies a newer `plugins/harness` from the project folder or a repo folder under it, or in cloud sessions from hub `main`, so bump the plugin version with every plugin change. Hook scripts and the contract update in the same session; `hooks.json` and agent changes wait for the next snapshot.
 - `.claude/settings.json` registers the same hooks for local Claude Code; `.agents/hooks.json` does it for Antigravity. Project threads ignore both.
 
 ## 2. Hooks
 
 | Script | Event | Does |
 |---|---|---|
-| `standing-rules.mjs` (plugin) | SessionStart | Adds the contract; falls back to the short standing rules when `contract.md` is missing |
-| `refresh.mjs` (plugin) | SessionStart | Refreshes an older installed plugin from the attached hub |
+| `standing-rules.mjs` (plugin) | SessionStart | Refreshes an older installed plugin (`refresh.mjs`), then adds the contract; falls back to the short standing rules when `contract.md` is missing |
 | `session-start.mjs` | SessionStart | Vibe baseline snapshot, doctor probes, `harness-main-red` check, branch owner and "Where we left off" from the handoff, plugin-version banner, `heartbeat` event |
 | `pre-tool-guard.mjs` | PreToolUse (Agent, Task, Edit, Write, NotebookEdit, Read, Grep, Glob) | Engine lock in spokes; plan, work and scope locks as warnings |
 | `bash-guard.mjs` | PreToolUse (Bash) | Hard blocks (`lib/hard-blocks.mjs`), then advisory checks |
