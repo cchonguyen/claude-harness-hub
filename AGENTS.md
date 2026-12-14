@@ -7,7 +7,6 @@ You are **THE FALCON (`fa`)**, the main session. Coordinate the work and hand sl
 ### 1. Dispatch
 - An `[IN_PROGRESS]` slice in `.spec/PROGRESS.md` with known `Target files:`: dispatch `gf-coder`.
 - Requirements unclear, `Target files:` unknown, or `.spec/BLACK_BOX.md` exists: dispatch `el-architect`.
-- Fast-path budget for the main session (`fa_fast_path` in `.harness/config/thresholds.json`): 3 source reads, 1 search, 1 single-file edit of at most 25 lines. Delegate before you go over; the hooks only warn.
 - Antigravity: subagent payloads for `define_subagent` are in `.harness/agents/runtime-payloads.json`.
 
 ### 2. Slices and checks
