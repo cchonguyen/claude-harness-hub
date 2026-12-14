@@ -78,7 +78,7 @@ test('hooks.json routes every event through run.mjs', () => {
   const cfg = JSON.parse(fs.readFileSync(new URL('../hooks/hooks.json', import.meta.url), 'utf8'));
   const cmds = Object.values(cfg.hooks).flat().flatMap((m) => m.hooks.map((h) => h.command));
   assert.ok(cmds.length >= 6);
-  // refresh.mjs runs before the repo adapter exists (it installs the plugin the adapter comes from), so it is exempt.
+  // refresh.mjs (now called from standing-rules.mjs) runs before the repo adapter exists, so it is exempt.
   // standing-rules.mjs is exempt too: it runs without .harness so the rules reach projects that have no engine.
   for (const c of cmds) {
     if (c.includes('/hooks/refresh.mjs"') || c.includes('/hooks/standing-rules.mjs"')) continue;

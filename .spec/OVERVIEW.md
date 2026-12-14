@@ -10,7 +10,7 @@
 
 ## Current Build Status (updated 2026-12-14, Harness Lite)
 - **Versions:** engine 3.2.0 (`.harness-version`), thread plugin `plugins/harness` (see its `plugin.json`). `package.json` still says 2.2.0; that number is the dashboard's and is not the engine version.
-- **Live in project threads:** the cloud setup script installs the `harness` plugin, which brings `harness:el-architect`, the `harness:gf-*` agents and the hooks. A SessionStart hook refreshes an older installed plugin from the attached hub repo.
+- **Live in project threads:** the cloud setup script installs the `harness` plugin, which brings `harness:el-architect`, the `harness:gf-*` agents and the hooks. A SessionStart hook refreshes an older installed plugin from the attached hub repo, or from hub `main` when no hub is attached.
 - **Rules:** one shared contract, `plugins/harness/contract.md`, added once per thread by the plugin. Each repo's `CLAUDE.md` holds only its own facts.
 - **Guards:** a short list refuses outright (force push, branch delete, deploys, visibility changes, engine-file edits in spokes). Everything else, including a second `[IN_PROGRESS]` slice, warns and logs an event. Details: `.spec/HARNESS_SPEC.md` section 3.
 - **Slices:** `start-slice.mjs` anchors a planned slice, or opens an on-the-fly slice with `--adhoc` after its GitHub Issue exists (Stage 18). `finish-slice.mjs` marks it `[x]` and commits; CI is the verifier, and only `Scope-Widened:` and `Spec-Bypass:` trailers remain. It does not start the next slice. The gate opens a slice issue from the PR when none exists.

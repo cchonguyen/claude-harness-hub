@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { compareVersions, readVersion, refreshPlugin } from '../hooks/refresh.mjs';
+import {
+  compareVersions, downloadSource, findLocalSource, isCloudSession, readVersion, refreshFromAnywhere, refreshPlugin,
+} from '../hooks/refresh.mjs';
 
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'refresh-test-'));
 const cleanup = (dir) => fs.rmSync(dir, { recursive: true, force: true });
@@ -108,4 +110,103 @@ test('refresh skips when the repo plugin dir is the installed dir', () => {
   } finally {
     cleanup(base);
   }
+});
+
+// Project threads start in the parent folder of every attached repo, so the hub is one level down.
+function projectWithHub({ hubVersion = '0.6.0', installed = '0.3.2' } = {}) {
+  const base = tmp();
+  const projectDir = path.join(base, 'home-user');
+  writePlugin(path.join(projectDir, 'claude-harness-hub', 'plugins', 'harness'), hubVersion, 'hub-content');
+  fs.mkdirSync(path.join(projectDir, 'some-spoke'), { recursive: true });
+  const installedDir = path.join(base, 'skills', 'harness');
+  if (installed) writePlugin(installedDir, installed, 'old-content');
+  return { base, projectDir, installedDir };
+}
+
+test('findLocalSource finds the hub one folder below the project dir', () => {
+  const { base, projectDir } = projectWithHub();
+  try {
+    const found = findLocalSource(projectDir);
+    assert.equal(found.version, '0.6.0');
+    assert.equal(found.dir, path.join(projectDir, 'claude-harness-hub', 'plugins', 'harness'));
+  } finally {
+    cleanup(base);
+  }
+});
+
+test('findLocalSource picks the newest copy and ignores plugins with another name', () => {
+  const { base, projectDir } = projectWithHub({ hubVersion: '0.5.0' });
+  try {
+    writePlugin(path.join(projectDir, 'hub-branch', 'plugins', 'harness'), '0.7.0', 'newer');
+    const other = path.join(projectDir, 'other', 'plugins', 'harness');
+    fs.mkdirSync(path.join(other, '.claude-plugin'), { recursive: true });
+    fs.writeFileSync(path.join(other, '.claude-plugin', 'plugin.json'), JSON.stringify({ name: 'not-harness', version: '9.0.0' }));
+    assert.equal(findLocalSource(projectDir).version, '0.7.0');
+    assert.equal(findLocalSource(path.join(base, 'missing')), null);
+  } finally {
+    cleanup(base);
+  }
+});
+
+test('refreshFromAnywhere refreshes a stale snapshot from the hub under the project dir', () => {
+  const { base, projectDir, installedDir } = projectWithHub();
+  try {
+    const download = () => { throw new Error('must not download when a hub checkout exists'); };
+    const result = refreshFromAnywhere({ projectDir, installedDir, env: { CLAUDE_CODE_REMOTE: 'true' }, download });
+    assert.equal(result.action, 'refreshed');
+    assert.equal(result.from, '0.3.2');
+    assert.equal(fs.readFileSync(path.join(installedDir, 'marker.txt'), 'utf8'), 'hub-content');
+  } finally {
+    cleanup(base);
+  }
+});
+
+test('refreshFromAnywhere downloads hub main in a cloud session without a hub checkout', () => {
+  const base = tmp();
+  try {
+    const installedDir = path.join(base, 'skills', 'harness');
+    writePlugin(installedDir, '0.3.2', 'old-content');
+    const remoteDir = path.join(base, 'download', 'harness');
+    writePlugin(remoteDir, '0.6.0', 'main-content');
+    let cleaned = false;
+    const download = () => ({ dir: remoteDir, version: '0.6.0', cleanup: () => { cleaned = true; } });
+    const result = refreshFromAnywhere({
+      projectDir: path.join(base, 'spoke-only'), installedDir, env: { CLAUDE_CODE_REMOTE_ENVIRONMENT_TYPE: 'cloud_default' }, download,
+    });
+    assert.equal(result.action, 'refreshed');
+    assert.equal(fs.readFileSync(path.join(installedDir, 'marker.txt'), 'utf8'), 'main-content');
+    assert.equal(cleaned, true);
+  } finally {
+    cleanup(base);
+  }
+});
+
+test('refreshFromAnywhere never downloads outside a cloud session and survives a failed download', () => {
+  const base = tmp();
+  try {
+    const installedDir = path.join(base, 'skills', 'harness');
+    writePlugin(installedDir, '0.3.2', 'old-content');
+    let calls = 0;
+    const local = refreshFromAnywhere({ projectDir: base, installedDir, env: {}, download: () => { calls += 1; return null; } });
+    assert.equal(local.reason, 'no hub checkout and not a cloud session');
+    assert.equal(calls, 0);
+    const cloud = refreshFromAnywhere({ projectDir: base, installedDir, env: { CLAUDE_CODE_REMOTE: 'true' }, download: () => null });
+    assert.equal(cloud.reason, 'download failed');
+    assert.equal(fs.readFileSync(path.join(installedDir, 'marker.txt'), 'utf8'), 'old-content');
+  } finally {
+    cleanup(base);
+  }
+});
+
+test('downloadSource returns null and leaves no temp folder when the fetch fails', () => {
+  let tmpArg = '';
+  const run = (_cmd, args) => { tmpArg = args[4]; return { status: 22 }; };
+  assert.equal(downloadSource({ run }), null);
+  assert.ok(tmpArg);
+  assert.equal(fs.existsSync(tmpArg), false);
+});
+
+test('isCloudSession reads the remote markers only', () => {
+  assert.equal(isCloudSession({}), false);
+  assert.equal(isCloudSession({ CLAUDE_CODE_REMOTE: 'true' }), true);
 });
