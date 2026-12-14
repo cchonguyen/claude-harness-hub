@@ -280,8 +280,9 @@ export function startAdhoc(root, opts = {}) {
 
   const noDiff = parseDiff('');
   for (const t of targetList) {
-    const hit = TRIPWIRES.find((w) => w.test(t, noDiff, () => null));
-    if (hit) throw new Error(`Target ${t} matches a Red tripwire (${hit.name}); use /spec.`);
+    // Only owner tripwires (migrations, schema, auth, env) need /spec (Harness Lite D2); the rest are PR notes.
+    const hit = TRIPWIRES.find((w) => w.owner && w.test(t, noDiff, () => null));
+    if (hit) throw new Error(`Target ${t} matches an owner tripwire (${hit.name}); use /spec so Charlie sees the plan.`);
   }
 
   const originUrl = opts.originUrl ?? gitText(root, ['remote', 'get-url', 'origin']).trim();
