@@ -8,7 +8,7 @@
 - slice: 21.263
 - slice: 21.264
 
-Source: the 2026-12-14 audit [Harness simplification review](https://claude.ai/artifact/Kntd6LU5JBJ3RibiHzaJtA). Charlie chose D1 to D5, option A each, on 2026-12-14 ("D1: A, D2: A, D3: A, D4: A, D5: A"). D6 (rollout) is asked separately; these hub slices come first under either answer.
+Source: the 2026-12-14 audit [Harness simplification review](https://claude.ai/artifact/Kntd6LU5JBJ3RibiHzaJtA). Charlie chose D1 to D5, option A each, on 2026-12-14 ("D1: A, D2: A, D3: A, D4: A, D5: A"). D6 (rollout): Charlie chose "All repos at once" on 2026-12-14. After the hub slices merge, every spoke (Concert-Tracker, music-visualizer, media-recommendation, Job Tracker, charliechonguyen.com, chobeatz.com) gets the sync in one pass, with spoke slice-gate, Referee-watch and telemetry workflows retired in the same sync PR.
 
 Rule for what may block (D2): a check blocks only when the action is irreversible or touches production data or secrets, and the check has stopped something real at least once. Everything else is a visible note in the PR.
 
@@ -21,4 +21,4 @@ Rule for what may block (D2): a check blocks only when the action is irreversibl
 - **21.263 (D5):** retire PR-body receipts and the telemetry workflow.
 - **21.264 (D3):** a workflow opens or links the slice issue when a slice PR opens.
 
-Not in this plan: the design-system rewrite to principles first (waits on whether the Gemini design handoff continues), and the spoke rollout (D6).
+Not in this plan: the design-system rewrite to principles first (waits on whether the Gemini design handoff continues), which follows separately.
