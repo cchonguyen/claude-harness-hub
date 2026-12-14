@@ -15,7 +15,7 @@ import { appendEvent, readEvents, eventFile } from '../scripts/lib/event-log.mjs
 // Model-visible warnings. Claude Code shows the model a PreToolUse hook's stdout JSON only, so soft
 // warnings also go here as additionalContext. At most one JSON object is written per invocation.
 const pendingContext = [];
-const PLAN_LOCK_CONTEXT = 'No task is marked [IN_PROGRESS] in .spec/PROGRESS.md (PLAN LOCK). Fix: open the issue with the GitHub MCP issue_write tool, then run node .harness/scripts/start-slice.mjs --adhoc --title "<t>" --tag core|ui --targets "<a,b>" --verify "<cmd>" --issue <N> --reason "<why>". Or anchor a pending slice with node .harness/scripts/start-slice.mjs "<id>".';
+const PLAN_LOCK_CONTEXT = 'No task is marked [IN_PROGRESS] in .spec/PROGRESS.md (PLAN LOCK). Fix: run node .harness/scripts/start-slice.mjs --adhoc --title "<t>" --tag core|ui --targets "<a,b>" --verify "<cmd>" --reason "<why>" (the gate opens the issue when the PR opens). Or anchor a pending slice with node .harness/scripts/start-slice.mjs "<id>".';
 
 function addContext(text) {
   pendingContext.push(text);

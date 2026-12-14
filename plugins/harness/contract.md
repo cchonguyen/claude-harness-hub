@@ -21,7 +21,7 @@ Quick questions stay conversational.
 ## Planning
 - Work with two or more real forks gets the `grill-me` skill before any slice is written: investigate first, write a decision brief, ask one question at a time, play the decisions back, then take one approval.
 - Reversible minor choices: decide them yourself and list them in the brief as "I'll decide this; flag it if you care".
-- A slice is one line in `.spec/PROGRESS.md`: `- [ ] **Slice <id>: <title>** [CORE / DATA or UI / VISUAL] Target files: a, b | Issue: #N | Verify: <command>`. Keep it under 5 target files.
+- A slice is one line in `.spec/PROGRESS.md`: `- [ ] **Slice <id>: <title>** [CORE / DATA or UI / VISUAL] Target files: a, b | Issue: #N | Verify: <command>`. Keep it under 5 target files. The `Issue` field is optional: do not open an issue first, because the harness gate opens one and links it when the PR opens.
 - A plan file in `.spec/plans/`, or Charlie's own words in the thread, approves the slices it names. A bug fix or small request is approved by the request itself: add a slice line and go.
 - Start a slice with `node .harness/scripts/start-slice.mjs` and close it with `node .harness/scripts/finish-slice.mjs "<message>"`.
 - `[CORE / DATA]` slices add or update tests. `[UI / VISUAL]` slices need typecheck.
@@ -33,7 +33,7 @@ Quick questions stay conversational.
 
 ## GitHub
 - Use `gh api` (REST) for pull requests, issues, labels and merges. GitHub MCP tools are fine when they connect. Never use `gh pr` or `gh issue`.
-- Branch from `main`. Open the pull request ready for review, with the typecheck, lint and test results in its body, and `Closes #N` when a slice issue exists.
+- Branch from `main`. Open the pull request ready for review, with the typecheck, lint and test results in its body, and `Closes #N` when a slice issue already exists (otherwise the gate adds it).
 - Call `subscribe_pr_activity` on every pull request you open.
 
 ## Merging and done

@@ -223,7 +223,7 @@ test('adhoc: written line parses back and the anchor carries both trailers and a
 
 test('adhoc: refuses bad issue numbers and newline or pipe values', () => {
   const dir = makeRepo();
-  for (const issue of ['0', '-3', 'abc', '1.5', '']) assertAdhocRefused(dir, { issue }, /--issue must be a positive integer/);
+  for (const issue of ['0', '-3', 'abc', '1.5']) assertAdhocRefused(dir, { issue }, /--issue must be a positive integer/);
   assertAdhocRefused(dir, { title: 'a|b' }, /one line/);
   assertAdhocRefused(dir, { reason: 'a\nb' }, /one line/);
   assertAdhocRefused(dir, { verify: 'x | y' }, /one line/);
@@ -269,4 +269,16 @@ test('adhoc: restores PROGRESS.md when the commit fails', () => {
   fs.mkdirSync(path.join(dir, '.git', 'hooks'), { recursive: true });
   fs.writeFileSync(path.join(dir, '.git', 'hooks', 'pre-commit'), '#!/bin/sh\nexit 1\n', { mode: 0o755 });
   assertAdhocRefused(dir, {}, /git commit failed/);
+});
+
+test('adhoc: --issue is optional; the line has no Issue field and the id is the next free minor', () => {
+  const dir = makeRepo({ progress: `${BASE_PROGRESS}- [x] **Slice 2.7: Done** Target files: p\n` });
+  const res = startAdhoc(dir, { ...ADHOC, issue: undefined });
+  assert.equal(res.issue, null);
+  assert.equal(res.sliceId, '2.8');
+  const line = progressText(dir).split('\n').find((l) => /Slice 2\.8:/.test(l));
+  assert.doesNotMatch(line, /Issue:/);
+  assert.equal(parseSliceLine(line).verify, 'node --test src/a.test.mjs');
+  const body = execFileSync('git', ['log', '-1', '--format=%B'], { cwd: dir, encoding: 'utf8' });
+  assert.match(body, /^Spec-Bypass: on-the-fly slice \(issue opened from the PR\)$/m);
 });
