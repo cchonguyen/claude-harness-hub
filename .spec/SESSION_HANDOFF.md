@@ -3,10 +3,10 @@
 Shared template for Claude Code, Google Antigravity, and Google AI Studio. Every platform overwrites this file with the same five fields, in this order, before it pushes.
 
 - **Last Active Platform:** Claude Code
-- **Active Branch / State:** `claude/project-thread-5qde86` from `main` at aea17d8 (PR #208). Docs and descriptive-text audit.
-- **Files Modified in Last Turn:** docs, specs and rules across `.spec/`, `CLAUDE.md`, `README.md`, `.claude/`, plus the session-start banner text.
-- **Verification Status:** Verified via finish-slice.mjs (Slice 21.266)
-- **Immediate Next Step for Claude:** Continue from `main` once the audit pull request is merged.
+- **Active Branch / State:** `claude/project-thread-clwqpy` from `main` at 58498ab (PR #275). Docs, tests and telemetry refresh across the repos.
+- **Files Modified in Last Turn:** telemetry hook and libraries removed; `.spec/HARNESS_SPEC.md` rewritten; README, OVERVIEW, DECISIONS, referee contract updated.
+- **Verification Status:** Verified via finish-slice.mjs (Slice 21.268)
+- **Immediate Next Step for Claude:** Merge the refresh PR, then sync the six spokes so they drop `post-tool-telemetry.mjs`.
 - **Active Slice:** none
 - **Branch Owner:** claude
 - **Audit Status:** none
