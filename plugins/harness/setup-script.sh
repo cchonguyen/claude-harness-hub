@@ -32,7 +32,11 @@ else
   : > "$DEST/STANDIN"
   printf '%s\n' '{ "name": "harness", "version": "0.0.0", "description": "Stand-in: the harness plugin download failed." }' \
     > "$DEST/.claude-plugin/plugin.json"
-  printf '%s' '{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"HARNESS PLUGIN MISSING: the cloud setup script could not download the harness plugin, so the harness:* agents and hooks are not loaded in this thread. Do each step yourself, and tell the operator once: open the environment settings in the Claude Code web app and start a new session so the setup script runs again."}}' \
+  # printf repeats '%s' for each argument, so the pieces join into one JSON line (kept short for the settings box).
+  printf '%s' '{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"HARNESS PLUGIN MISSING: ' \
+    'the cloud setup script could not download the harness plugin, so the harness:* agents and hooks ' \
+    'are not loaded in this thread. Do each step yourself, and tell the operator once: open the environment ' \
+    'settings in the Claude Code web app and start a new session so the setup script runs again."}}' \
     > "$DEST/hooks/warning.json"
   printf '%s\n' '{ "hooks": { "SessionStart": [ { "hooks": [ { "type": "command", "command": "cat \"${CLAUDE_PLUGIN_ROOT}/hooks/warning.json\"" } ] } ] } }' \
     > "$DEST/hooks/hooks.json"
